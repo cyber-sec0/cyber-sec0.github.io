@@ -39,21 +39,27 @@
 </style>
 
 <title>Youtube Switcher</title>
-<link rel="icon" href="https://www.youtube.com/s/desktop/03f86491/img/favicon.ico" type="image/x-icon" />
-<iframe id="videoFrame" src="https://www.youtube.com/embed/rFZHOHl-L8A?autoplay=1&enablejsapi=1" allow="microphone; autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+<link rel="icon" href="https://www.youtube.com/s/desktop/0a4db377/img/favicon_144x144.png" type="image/png" sizes="144x144" />
+<iframe id="videoFrame" allow="microphone; autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
 <button id="switchBtn">Switch Video</button>
 
 <script>
-	let currentVideo = 1; //1 = jfK video, 2 = mtX video
+	const LOFI_VIDEO_ID = 'rFZHOHl-L8A';
+	const JPOP_VIDEO_ID = 'mtXASss7EY0';
+	let currentVideo = 1; //1 = Lofi video, 2 = J-POP video
+	const isSunday = new Date().getDay() === 0;
+	const videoFrame = document.getElementById('videoFrame');
+	if (isSunday) currentVideo = 2;
+	videoFrame.src = `https://www.youtube.com/embed/${isSunday ? JPOP_VIDEO_ID : LOFI_VIDEO_ID}?autoplay=1&enablejsapi=1`;
 
 	window.scheduleMidnight = () =>
 		setTimeout(
 			() => {
 				if (new Date().getDay() === 0 && currentVideo === 1) {
-					window.ytPlayer?.loadVideoById('mtXASss7EY0'); //名曲J-POPオルゴールメドレー - Relaxing Music Box 24/7 Live - 睡眠用BGM, 安眠用BGM, 快眠用BGM
+					window.ytPlayer?.loadVideoById(JPOP_VIDEO_ID); //名曲J-POPオルゴールメドレー - Relaxing Music Box 24/7 Live - 睡眠用BGM, 安眠用BGM, 快眠用BGM
 					currentVideo = 2;
 				} else if (new Date().getDay() !== 0 && currentVideo === 2) {
-					window.ytPlayer?.loadVideoById('rFZHOHl-L8A');
+					window.ytPlayer?.loadVideoById(LOFI_VIDEO_ID);
 					currentVideo = 1;
 				}
 				window.scheduleMidnight();
@@ -62,19 +68,14 @@
 		);
 
 	window.onload = () => {
-		if (new Date().getDay() === 0) {
-			document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/mtXASss7EY0?autoplay=1&enablejsapi=1';
-			currentVideo = 2;
-		}
-
 		document.body.appendChild(Object.assign(document.createElement('script'), { src: 'https://www.youtube.com/iframe_api' }));
 
 		document.getElementById('switchBtn').onclick = () => {
 			if (currentVideo === 1) {
-				window.ytPlayer?.loadVideoById('mtXASss7EY0'); //名曲J-POPオルゴールメドレー - Relaxing Music Box 24/7 Live - 睡眠用BGM, 安眠用BGM, 快眠用BGM
+				window.ytPlayer?.loadVideoById(JPOP_VIDEO_ID); //名曲J-POPオルゴールメドレー - Relaxing Music Box 24/7 Live - 睡眠用BGM, 安眠用BGM, 快眠用BGM
 				currentVideo = 2;
 			} else {
-				window.ytPlayer?.loadVideoById('rFZHOHl-L8A');
+				window.ytPlayer?.loadVideoById(LOFI_VIDEO_ID);
 				currentVideo = 1;
 			}
 		};
