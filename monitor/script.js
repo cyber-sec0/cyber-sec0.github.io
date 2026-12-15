@@ -161,8 +161,8 @@ const loadSites = () => {
 	let pausedCount = 0;
 
 	window.gm_storage.listValues().forEach((key) => {
-		// Added ^debounce_notify_ and ^error_notified_ to the ignore list
-		if (/^Number$|^check_interval_ms$|^lock_|^debounce_notify_|^error_notified_/.test(key)) {
+		//Ignore list
+		if (/^Number$|^check_interval_ms$|^lock_|^checking_|^debounce_notify_|^error_notified_/.test(key)) {
 			return;
 		}
 
