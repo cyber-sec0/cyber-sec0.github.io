@@ -10,6 +10,8 @@ const websiteInput = document.getElementById('websiteInput');
 const comparisonMethodInput = document.getElementById('comparisonMethodInput');
 const listFields = document.getElementById('listFields');
 const selectorInput = document.getElementById('selectorInput');
+const selectorLabel = document.getElementById('selectorLabel');
+const selectorHelp = document.getElementById('selectorHelp');
 const idAttributeInput = document.getElementById('idAttributeInput');
 const headersInput = document.getElementById('headersInput');
 const bodyInput = document.getElementById('bodyInput');
@@ -26,6 +28,12 @@ const tokenRegExInput = document.getElementById('tokenRegExInput');
 const tokenPlaceholderInput = document.getElementById('tokenPlaceholderInput');
 
 let currentlyEditingKey = null;
+
+const updateSelectorLabel = () => {
+	const isText = comparisonMethodInput.value === 'text';
+	selectorLabel.textContent = isText ? 'CSS Selector to Scope (Optional — blank = whole page)' : 'CSS Selector for List Items (Required)';
+	selectorHelp.title = isText ? 'Optional CSS selector to scope the text comparison to one element (e.g. #main, .content). Leave blank to compare the whole page text.' : 'CSS selector for the list items to monitor (e.g. li.post, li[data-script-id]). Required for list-based comparisons.';
+};
 
 saveSettingsBtn.addEventListener('click', () => {
 	const hours = parseInt(checkIntervalHoursInput.value, 10) || 0;
@@ -62,6 +70,7 @@ toggleFormBtn.addEventListener('click', () => {
 
 comparisonMethodInput.addEventListener('change', () => {
 	listFields.classList.toggle('hidden', !['order', 'new_items'].includes(comparisonMethodInput.value));
+	updateSelectorLabel();
 });
 
 tokenEnabledCheckbox.addEventListener('change', () => {
@@ -79,6 +88,7 @@ const resetForm = () => {
 	currentlyEditingKey = null;
 	listFields.classList.add('hidden');
 	tokenFields.classList.add('hidden');
+	updateSelectorLabel();
 	document.getElementById('cancelBtn')?.remove();
 };
 
@@ -161,8 +171,8 @@ const loadSites = () => {
 	let pausedCount = 0;
 
 	window.gm_storage.listValues().forEach((key) => {
-		//Ignore list
-		if (/^Number$|^check_interval_ms$|^lock_|^checking_|^debounce_notify_|^error_notified_/.test(key)) {
+		// Added ^debounce_notify_ and ^error_notified_ to the ignore list
+		if (/^Number$|^check_interval_ms$|^lock_|^debounce_notify_|^error_notified_/.test(key)) {
 			return;
 		}
 
@@ -228,6 +238,7 @@ const loadSites = () => {
 			websiteInput.value = storedData.website || '';
 			comparisonMethodInput.value = storedData.comparisonMethod || 'text';
 			listFields.classList.toggle('hidden', !['order', 'new_items'].includes(comparisonMethodInput.value));
+			updateSelectorLabel();
 			selectorInput.value = storedData.selector || '';
 			idAttributeInput.value = storedData.idAttribute || '';
 
@@ -283,6 +294,7 @@ function waitForStorage() {
 		checkIntervalHoursInput.value = hours;
 		checkIntervalMinutesInput.value = minutes;
 
+		updateSelectorLabel();
 		loadSites();
 	} else {
 		setTimeout(waitForStorage, 100);
