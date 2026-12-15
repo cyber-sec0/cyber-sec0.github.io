@@ -214,13 +214,12 @@ const loadSites = () => {
 			delete currentData.lastError;
 			window.gm_storage.setValue(key, currentData);
 			window.gm_storage.deleteValue(`lock_open_${storedData.website || url}`);
-			// Clear the 60s check lock so the reload immediately performs a check
-			window.gm_storage.deleteValue(`checking_${key}`);
+			window.gm_storage.deleteValue(`checking_${key}`); // <-- drop the 60s lock so the reload actually checks
 
 			btn.disabled = true;
 			btn.textContent = '⏳';
 			btn.title = 'Checking...';
-			setTimeout(() => location.reload(), 150);
+			setTimeout(() => location.reload(), 150); // tiny delay so the storage write flushes
 		});
 		li.querySelector('.pause-btn').addEventListener('click', () => {
 			const currentData = window.gm_storage.getValue(key, {});
