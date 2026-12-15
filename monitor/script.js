@@ -171,8 +171,8 @@ const loadSites = () => {
 	let pausedCount = 0;
 
 	window.gm_storage.listValues().forEach((key) => {
-		// Added ^debounce_notify_ and ^error_notified_ to the ignore list
-		if (/^Number$|^check_interval_ms$|^lock_|^debounce_notify_|^error_notified_/.test(key)) {
+		// Ignore internal keys, including checking_ locks and debounce/error flags
+		if (/^Number$|^check_interval_ms$|^lock_|^checking_|^debounce_notify_|^error_notified_/.test(key)) {
 			return;
 		}
 
@@ -206,12 +206,21 @@ const loadSites = () => {
                               </div>`;
 
 		li.querySelector('.refresh-btn').addEventListener('click', () => {
+			const btn = li.querySelector('.refresh-btn');
+			if (btn.disabled) return;
+
 			const currentData = window.gm_storage.getValue(key, {});
 			currentData.lastChecked = 0;
 			delete currentData.lastError;
 			window.gm_storage.setValue(key, currentData);
 			window.gm_storage.deleteValue(`lock_open_${storedData.website || url}`);
-			location.reload();
+			// Clear the 60s check lock so the reload immediately performs a check
+			window.gm_storage.deleteValue(`checking_${key}`);
+
+			btn.disabled = true;
+			btn.textContent = '⏳';
+			btn.title = 'Checking...';
+			setTimeout(() => location.reload(), 150);
 		});
 		li.querySelector('.pause-btn').addEventListener('click', () => {
 			const currentData = window.gm_storage.getValue(key, {});
