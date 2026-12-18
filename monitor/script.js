@@ -182,7 +182,7 @@ const loadSites = () => {
 		const isPaused = storedData.isPaused || false;
 		li.style.opacity = isPaused ? '0.5' : '1';
 
-		let detailsHtml = `<strong>${storedData.name || url}</strong><small><span class="detail-label">Endpoint:</span> ${url}</small>`;
+		let detailsHtml = `<strong>${storedData.name || url}</strong>`;
 		if (storedData.website && storedData.website !== url) {
 			detailsHtml += `<small><span class="detail-label">Opens:</span> ${storedData.website}</small>`;
 		}
@@ -204,6 +204,23 @@ const loadSites = () => {
                                   <button class="action-btn edit-btn" title="Edit">✏️</button>
                                   <button class="action-btn delete-btn" title="Delete">❌</button>
                               </div>`;
+
+		const endpointDetail = document.createElement('small');
+		const endpointLabel = document.createElement('span');
+		endpointLabel.className = 'detail-label';
+		endpointLabel.textContent = 'Endpoint:';
+		endpointDetail.append(endpointLabel, ' ');
+		if (/^https?:\/\//i.test(url)) {
+			const endpointLink = document.createElement('a');
+			endpointLink.href = url;
+			endpointLink.target = '_blank';
+			endpointLink.rel = 'noopener noreferrer';
+			endpointLink.textContent = url;
+			endpointDetail.appendChild(endpointLink);
+		} else {
+			endpointDetail.appendChild(document.createTextNode(url));
+		}
+		li.querySelector('.entry-details').firstElementChild.after(endpointDetail);
 
 		li.querySelector('.refresh-btn').addEventListener('click', () => {
 			const btn = li.querySelector('.refresh-btn');
